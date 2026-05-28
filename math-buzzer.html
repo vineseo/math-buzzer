@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>암산대회 부저 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bebas+Neue&family=Bowlby+One+SC&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a6b2f;
+    --dark-green: #0d3d1a;
+    --bright-green: #22c55e;
+    --red: #dc2626;
+    --bright-red: #ef4444;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --gray: #2a2a2a;
+    --light-gray: #888;
+    --white: #f0f0f0;
+    --yellow: #facc15;
+    --pink: #e91e8c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #1a1a1a;
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== LANDING PAGE ===== */
+  #landing {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a2a1a 0%, #0a0a0a 70%);
+    gap: 40px;
+  }
+  .landing-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(32px, 6vw, 72px);
+    color: var(--white);
+    text-align: center;
+    letter-spacing: 4px;
+    text-shadow: 0 0 40px rgba(34,197,94,0.4);
+  }
+  .landing-title span { color: var(--bright-green); }
+  .landing-subtitle {
+    font-size: 16px;
+    color: var(--light-gray);
+    text-align: center;
+    letter-spacing: 2px;
+  }
+  .mode-cards {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 20px;
+  }
+  .mode-card {
+    width: 220px;
+    padding: 36px 24px;
+    border-radius: 16px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .mode-card:hover::before { opacity: 1; }
+  .mode-card:hover { transform: translateY(-6px) scale(1.03); }
+  .mode-teacher {
+    background: linear-gradient(145deg, #1a3a2a, #0d2018);
+    border: 2px solid var(--green);
+    box-shadow: 0 4px 24px rgba(26,107,47,0.3);
+  }
+  .mode-teacher:hover { box-shadow: 0 8px 40px rgba(34,197,94,0.4); border-color: var(--bright-green); }
+  .mode-student {
+    background: linear-gradient(145deg, #1a1a3a, #0d0d20);
+    border: 2px solid #3a3a8a;
+    box-shadow: 0 4px 24px rgba(60,60,180,0.3);
+  }
+  .mode-student:hover { box-shadow: 0 8px 40px rgba(100,100,255,0.4); border-color: #6666ff; }
+  .mode-display {
+    background: linear-gradient(145deg, #2a1a0a, #1a0d00);
+    border: 2px solid #7a4a0a;
+    box-shadow: 0 4px 24px rgba(200,120,0,0.3);
+  }
+  .mode-display:hover { box-shadow: 0 8px 40px rgba(250,200,20,0.4); border-color: var(--yellow); }
+  .mode-icon { font-size: 48px; margin-bottom: 16px; }
+  .mode-label {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .mode-desc { font-size: 13px; color: var(--light-gray); line-height: 1.6; }
+
+  /* ===== SCREENS (hidden by default) ===== */
+  #teacher-screen, #student-screen, #display-screen { display: none; width: 100%; min-height: 100vh; }
+
+  /* ===== TEACHER SCREEN ===== */
+  #teacher-screen {
+    background: #0d1a0d;
+    padding: 0;
+    flex-direction: column;
+  }
+  .teacher-header {
+    background: linear-gradient(90deg, #0d3a1a, #1a5a2a);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--green);
+  }
+  .teacher-header h1 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px;
+    color: var(--bright-green);
+    letter-spacing: 3px;
+  }
+  .back-btn {
+    background: none;
+    border: 1px solid #555;
+    color: #999;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: var(--bright-green); color: var(--bright-green); }
+  .teacher-body {
+    display: flex;
+    flex: 1;
+    height: calc(100vh - 70px);
+  }
+  .question-panel {
+    width: 340px;
+    background: #0a120a;
+    border-right: 1px solid #1a3a1a;
+    padding: 20px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 16px;
+    color: var(--bright-green);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1a3a1a;
+  }
+  .question-list { display: flex; flex-direction: column; gap: 8px; }
+  .q-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0f1e0f;
+    border: 1px solid #1a3a1a;
+    border-radius: 8px;
+    padding: 8px 12px;
+    transition: all 0.2s;
+  }
+  .q-item.active-q { border-color: var(--bright-green); background: #102010; }
+  .q-num {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 13px;
+    color: #3a6a3a;
+    width: 28px;
+    flex-shrink: 0;
+  }
+  .q-input {
+    flex: 1;
+    background: #0a0a0a;
+    border: 1px solid #2a3a2a;
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--white);
+    font-size: 14px;
+    font-family: 'Black Han Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .q-input:focus { outline: none; border-color: var(--bright-green); }
+  .send-q-btn {
+    background: var(--green);
+    border: none;
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .send-q-btn:hover { background: var(--bright-green); color: #000; }
+  .teacher-main {
+    flex: 1;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    overflow-y: auto;
+  }
+  .current-status {
+    background: #0a150a;
+    border: 1px solid #1a3a1a;
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .status-label {
+    font-size: 12px;
+    color: var(--light-gray);
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+  .current-question-display {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 48px;
+    color: var(--yellow);
+    letter-spacing: 2px;
+    min-height: 60px;
+  }
+  .buzzer-result {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .buzzer-result-label { font-size: 13px; color: var(--light-gray); }
+  .buzzer-result-num {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 40px;
+    color: var(--bright-green);
+    background: #0a2a0a;
+    border: 2px solid var(--bright-green);
+    border-radius: 12px;
+    padding: 8px 24px;
+    min-width: 100px;
+    text-align: center;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .control-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-reset {
+    background: linear-gradient(135deg, #7a1010, #5a0808);
+    color: #fff;
+    border: 1px solid #aa2020;
+  }
+  .btn-reset:hover { background: linear-gradient(135deg, #aa1515, #7a0f0f); transform: scale(1.03); }
+  .btn-next {
+    background: linear-gradient(135deg, #1a5a2a, #0d3a1a);
+    color: #fff;
+    border: 1px solid var(--green);
+  }
+  .btn-next:hover { background: linear-gradient(135deg, #22c55e, #16a34a); color: #000; transform: scale(1.03); }
+  .connected-students {
+    background: #0a150a;
+    border: 1px solid #1a3a1a;
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .student-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    min-height: 40px;
+  }
+  .student-chip {
+    background: #0f2a0f;
+    border: 1px solid var(--green);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 15px;
+    color: var(--bright-green);
+    transition: all 0.3s;
+  }
+  .student-chip.buzzed {
+    background: var(--bright-green);
+    color: #000;
+    border-color: var(--bright-green);
+    animation: chipPop 0.3s ease;
+  }
+  @keyframes chipPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  /* ===== STUDENT SCREEN ===== */
+  #student-screen {
+    background: #111;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .student-header {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    background: var(--pink);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .student-header-label {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: #fff;
+  }
+  .student-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding-top: 60px;
+    width: 100%;
+  }
+  .number-setup {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: absolute;
+    top: 18px;
+    left: 24px;
+  }
+  .number-setup label {
+    font-size: 16px;
+    color: var(--white);
+    font-weight: 700;
+  }
+  .num-input {
+    width: 72px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 2px solid #555;
+    background: #fff;
+    color: #000;
+    font-size: 18px;
+    font-family: 'Black Han Sans', sans-serif;
+    text-align: center;
+  }
+  .save-btn {
+    background: var(--pink);
+    border: none;
+    color: #fff;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .save-btn:hover { background: #c41677; }
+  .my-number-badge {
+    background: var(--bright-green);
+    color: #000;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 72px;
+    width: 160px;
+    height: 160px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 32px rgba(34,197,94,0.4);
+    transition: background 0.3s;
+  }
+  .my-number-badge.no-num {
+    background: #333;
+    color: #666;
+    font-size: 24px;
+  }
+  .buzzer-area {
+    background: #0a0a0a;
+    border-radius: 24px;
+    padding: 40px;
+    width: 90%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    border: 2px solid #222;
+  }
+  .buzzer-prompt {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 28px;
+    color: var(--white);
+    letter-spacing: 2px;
+    text-align: center;
+  }
+  .buzzer-btn {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 8px solid #333;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.1s;
+    outline: none;
+    background: radial-gradient(circle at 35% 35%, #ff6b6b, #dc2626 50%, #7a0000);
+    box-shadow: 0 0 60px rgba(220,38,38,0.5), inset 0 -8px 20px rgba(0,0,0,0.4);
+  }
+  .buzzer-btn:hover:not(:disabled) {
+    transform: scale(1.04);
+    box-shadow: 0 0 80px rgba(220,38,38,0.7), inset 0 -8px 20px rgba(0,0,0,0.4);
+  }
+  .buzzer-btn:active:not(:disabled) {
+    transform: scale(0.96);
+    box-shadow: 0 0 40px rgba(220,38,38,0.3), inset 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .buzzer-btn.activated {
+    background: radial-gradient(circle at 35% 35%, #86efac, #22c55e 50%, #14532d);
+    box-shadow: 0 0 80px rgba(34,197,94,0.7), inset 0 -8px 20px rgba(0,0,0,0.4);
+    border-color: var(--bright-green);
+    cursor: not-allowed;
+  }
+  .buzzer-btn.locked:not(.activated) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .buzzer-btn.locked:not(.activated):hover { transform: none; }
+  .no-question-msg {
+    font-size: 15px;
+    color: #555;
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  /* ===== DISPLAY SCREEN ===== */
+  #display-screen {
+    flex-direction: row;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .display-left {
+    flex: 1;
+    background: #0d3a1a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    position: relative;
+    border-right: 4px solid #1a6b2f;
+  }
+  .display-left::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(34,197,94,0.05) 0%, transparent 70%);
+  }
+  .display-label {
+    position: absolute;
+    top: 24px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 4px;
+  }
+  .display-question {
+    font-family: 'Bebas Neue', 'Black Han Sans', sans-serif;
+    font-size: 20vw;
+    color: #ffffff;
+    text-align: center;
+    text-shadow: 0 0 80px rgba(34,197,94,0.6);
+    letter-spacing: 4px;
+    line-height: 1.0;
+    word-break: break-all;
+    z-index: 1;
+    animation: questionIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 100%;
+  }
+  @keyframes questionIn {
+    from { opacity: 0; transform: scale(0.8) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .display-q-number {
+    position: absolute;
+    bottom: 28px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 20px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 2px;
+  }
+  .display-right {
+    flex: 1;
+    background: #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    position: relative;
+  }
+  .display-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(250,204,21,0.04) 0%, transparent 70%);
+  }
+  .display-buzzer-num {
+    font-family: 'Bebas Neue', 'Black Han Sans', sans-serif;
+    font-size: clamp(160px, 30vw, 340px);
+    color: var(--yellow);
+    text-shadow: 0 0 40px rgba(250,204,21,0.9), 0 0 80px rgba(250,204,21,0.5);
+    animation: numIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 2;
+    position: relative;
+    line-height: 1;
+  }
+  .buzzer-circle-bg {
+    position: absolute;
+    width: clamp(260px, 42vw, 500px);
+    height: clamp(260px, 42vw, 500px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, #7c3aed, #4c1d95 55%, #2e1065);
+    box-shadow:
+      0 0 80px rgba(124,58,237,0.7),
+      0 0 160px rgba(109,40,217,0.4),
+      inset 0 0 60px rgba(0,0,0,0.4);
+    z-index: 1;
+    animation: circleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes circleIn {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .display-waiting {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 28px;
+    color: rgba(255,255,255,0.1);
+    letter-spacing: 4px;
+    z-index: 1;
+  }
+  @keyframes numIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .display-buzzer-label {
+    position: absolute;
+    bottom: 28px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 18px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 3px;
+    z-index: 1;
+  }
+  .display-header {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--bright-green), #86efac, var(--bright-green));
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+
+  /* Notification */
+  .notif {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #1a3a1a;
+    border: 1px solid var(--bright-green);
+    color: var(--bright-green);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 15px;
+    z-index: 9999;
+    animation: notifIn 0.3s ease, notifOut 0.3s ease 2s forwards;
+  }
+  @keyframes notifIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes notifOut { to { opacity: 0; transform: translateX(20px); } }
+
+  /* ===== 문제 세트 관리 ===== */
+  .set-manager {
+    background: #050f05;
+    border-bottom: 1px solid #1a3a1a;
+    padding: 12px 16px;
+  }
+  .set-manager-title {
+    font-size: 11px;
+    color: #3a6a3a;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .set-name-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .set-name-input {
+    flex: 1;
+    background: #0a0a0a;
+    border: 1px solid #2a3a2a;
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: var(--white);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+  }
+  .set-name-input:focus { outline: none; border-color: var(--bright-green); }
+  .set-save-btn {
+    background: #1a4a2a;
+    border: 1px solid var(--green);
+    color: var(--bright-green);
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'Black Han Sans', sans-serif;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .set-save-btn:hover { background: var(--green); color: #fff; }
+  .set-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .set-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0a180a;
+    border: 1px solid #1a3a1a;
+    border-radius: 6px;
+    padding: 6px 10px;
+    transition: all 0.2s;
+  }
+  .set-item:hover { border-color: var(--bright-green); }
+  .set-item-name {
+    flex: 1;
+    font-size: 13px;
+    color: var(--white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .set-load-btn {
+    background: #0d3a1a;
+    border: 1px solid var(--green);
+    color: var(--bright-green);
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'Black Han Sans', sans-serif;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .set-load-btn:hover { background: var(--bright-green); color: #000; }
+  .set-del-btn {
+    background: none;
+    border: 1px solid #3a1a1a;
+    color: #aa4444;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.2s;
+  }
+  .set-del-btn:hover { background: #3a1010; border-color: var(--red); color: #ff6666; }
+  .set-empty { font-size: 12px; color: #444; text-align: center; padding: 8px 0; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .teacher-body { flex-direction: column; }
+    .question-panel { width: 100%; border-right: none; border-bottom: 1px solid #1a3a1a; max-height: 300px; }
+    .mode-cards { gap: 16px; }
+    .mode-card { width: 100%; max-width: 300px; }
+    .display-screen { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="landing-title">⚡ 암산대회 <span>부저</span> 시스템</div>
+  <div class="landing-subtitle">화면을 선택하여 시작하세요</div>
+  <div class="mode-cards">
+    <div class="mode-card mode-teacher" onclick="showScreen('teacher')">
+      <div class="mode-icon">📋</div>
+      <div class="mode-label" style="color:#22c55e">교사 화면</div>
+      <div class="mode-desc">문제 출제, 리셋, 학생 현황 확인</div>
+    </div>
+    <div class="mode-card mode-student" onclick="showScreen('student')">
+      <div class="mode-icon">🔔</div>
+      <div class="mode-label" style="color:#8888ff">학생 화면</div>
+      <div class="mode-desc">번호 등록 후 부저 버튼 준비</div>
+    </div>
+    <div class="mode-card mode-display" onclick="showScreen('display')">
+      <div class="mode-icon">📺</div>
+      <div class="mode-label" style="color:#facc15">송출 화면</div>
+      <div class="mode-desc">문제와 부저 결과 대형 모니터용</div>
+    </div>
+  </div>
+  <div style="font-size:13px; color:#444; text-align:center; line-height:1.8; max-width:400px;">
+    💡 각 화면을 <strong style="color:#666">다른 탭 또는 다른 기기</strong>에서 열면<br>
+    같은 브라우저 내 BroadcastChannel로 실시간 연동됩니다.<br>
+    <span style="color:#555">※ 같은 기기 다중 탭 또는 같은 네트워크 내 동일 브라우저 권장</span>
+  </div>
+</div>
+
+<!-- TEACHER SCREEN -->
+<div id="teacher-screen">
+  <div class="teacher-header">
+    <h1>📋 교사 화면</h1>
+    <button class="back-btn" onclick="goHome()">← 홈</button>
+  </div>
+  <div class="teacher-body">
+    <!-- Question Panel -->
+    <div class="question-panel">
+      <div class="panel-title" style="padding:14px 16px 0; margin:0;">📝 문제 목록 (20문제)</div>
+      <div class="question-list" id="questionList"></div>
+    </div>
+    <!-- Main -->
+    <div class="teacher-main">
+      <div class="current-status">
+        <div class="status-label">현재 출제 중인 문제</div>
+        <div class="current-question-display" id="teacherCurrentQ">—</div>
+        <div class="buzzer-result">
+          <div class="buzzer-result-label">부저 입력:</div>
+          <div class="buzzer-result-num" id="teacherBuzzerNum">—</div>
+        </div>
+      </div>
+      <div class="control-row">
+        <button class="ctrl-btn btn-reset" onclick="doReset()">🔄 문제 리셋</button>
+        <button class="ctrl-btn btn-next" onclick="nextQuestion()">▶ 다음 문제</button>
+      </div>
+      <div class="connected-students">
+        <div class="panel-title">🎓 참여 학생</div>
+        <div class="student-chips" id="studentChips">
+          <span style="color:#444; font-size:14px;">아직 접속한 학생이 없습니다</span>
+        </div>
+      </div>
+      <div class="connected-students">
+        <div class="panel-title">📦 문제 세트 관리</div>
+        <div class="set-name-row" style="margin-top:12px;">
+          <input class="set-name-input" id="setNameInput" type="text" placeholder="세트 이름 (예: 1회차, 2회차...)" maxlength="20" />
+          <button class="set-save-btn" onclick="saveSet()">💾 저장</button>
+        </div>
+        <div class="set-list" id="setList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT SCREEN -->
+<div id="student-screen">
+  <div class="student-header">
+    <div class="number-setup">
+      <label>번호</label>
+      <input type="number" class="num-input" id="numInput" min="1" max="99" placeholder="00" />
+      <button class="save-btn" onclick="saveNumber()">저장</button>
+    </div>
+    <div class="student-header-label">학생 화면</div>
+    <button class="back-btn" style="background:rgba(0,0,0,0.3); margin-right:0" onclick="goHome()">← 홈</button>
+  </div>
+  <div class="student-body">
+    <div class="my-number-badge no-num" id="myNumBadge">?</div>
+    <div class="buzzer-area">
+      <div class="buzzer-prompt" id="buzzerPrompt">번호를 먼저 저장하세요</div>
+      <button class="buzzer-btn locked" id="buzzerBtn" onclick="pressBuzzer()" disabled>
+      </button>
+      <div class="no-question-msg" id="noQMsg">교사가 문제를 출제하면 버튼이 활성화됩니다</div>
+    </div>
+  </div>
+</div>
+
+<!-- DISPLAY SCREEN -->
+<div id="display-screen">
+  <div class="display-header"></div>
+  <div class="display-left">
+    <div class="display-label">문 제</div>
+    <div class="display-question" id="displayQuestion" style="color:rgba(255,255,255,0.15);">대기 중...</div>
+    <div class="display-q-number" id="displayQNum"></div>
+  </div>
+  <div class="display-right">
+    <div class="display-label" style="color:rgba(255,255,255,0.2)">부저</div>
+    <div id="displayBuzzer" class="display-waiting">대기 중</div>
+    <div class="display-buzzer-label" id="displayBuzzerLabel"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+let currentScreen = 'landing';
+let myNumber = null;
+let questions = Array(20).fill('');
+let currentQIndex = -1;
+let currentQuestion = '';
+let buzzerWinner = null;
+let questionActive = false;
+let students = {};  // {num: true}
+let isBuzzed = false;
+
+// Pre-fill example questions from PDF
+const defaultQuestions = [
+  '92-17','35+25','63-49','50-28','71-66',
+  '52-11','100-48','100-85','25-17','36-29',
+  '48-17','1000-64','10000-5017','124-98','','','','','',''
+];
+questions = [...defaultQuestions];
+
+// ============================================================
+//  ★ FIREBASE 설정 — 여기만 수정하세요 ★
+// ============================================================
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyD5jII4Hmb8xr9xZZqwE803gyMzytl3yUk",
+  authDomain:        "math-buzzer.firebaseapp.com",
+  databaseURL:       "https://math-buzzer-default-rtdb.firebaseio.com",
+  projectId:         "math-buzzer",
+  storageBucket:     "math-buzzer.firebasestorage.app",
+  messagingSenderId: "712608451450",
+  appId:             "1:712608451450:web:4b92e5848761a0ec5b24c3",
+  measurementId:     "G-WYDDG5MF29"
+};
+// ============================================================
+
+// Firebase SDK 로드 및 초기화
+let db = null;
+let stateRef = null;
+
+async function initFirebase() {
+  try {
+    // Firebase SDK (CDN)
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js');
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    stateRef = db.ref('buzzer_state');
+
+    // 실시간 상태 수신 — 값이 바뀔 때마다 호출
+    stateRef.on('value', (snapshot) => {
+      const d = snapshot.val();
+      if (!d) return;
+
+      switch(d.type) {
+        case 'QUESTION':
+          if (currentScreen !== 'teacher') onQuestion(d.question, d.qIndex);
+          break;
+        case 'BUZZER':
+          onBuzzer(d.student);
+          break;
+        case 'RESET':
+          onReset();
+          break;
+        case 'STUDENT_JOIN':
+          onStudentJoin(d.student);
+          break;
+        case 'STATE':
+          if (currentScreen !== 'teacher') {
+            currentQuestion = d.question || '';
+            currentQIndex   = d.qIndex  ?? -1;
+            buzzerWinner    = d.buzzer  || null;
+            questionActive  = d.active  || false;
+            renderScreen();
+          }
+          break;
+      }
+    });
+
+    showNotif('🟢 Firebase 연결 성공!');
+  } catch(e) {
+    showNotif('🔴 Firebase 연결 실패 — 설정을 확인하세요');
+    console.error(e);
+  }
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+// Firebase에 상태 전송
+function broadcast(data) {
+  if (!stateRef) { console.warn('Firebase 미연결'); return; }
+
+  // 교사가 현재 상태를 REQUEST_STATE 요청에 응답
+  if (data.type === 'REQUEST_STATE') {
+    if (currentScreen === 'teacher') {
+      stateRef.set({
+        type: 'STATE',
+        question: currentQuestion,
+        qIndex:   currentQIndex,
+        buzzer:   buzzerWinner,
+        active:   questionActive,
+        ts:       Date.now()
+      });
+    }
+    return;
+  }
+
+  stateRef.set({ ...data, ts: Date.now() });
+}
+
+// 페이지 로드 시 Firebase 초기화
+initFirebase();
+
+// ============================================================
+//  SCREEN MANAGEMENT
+// ============================================================
+function showScreen(screen) {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('teacher-screen').style.display = 'none';
+  document.getElementById('student-screen').style.display = 'none';
+  document.getElementById('display-screen').style.display = 'none';
+
+  currentScreen = screen;
+
+  if (screen === 'teacher') {
+    document.getElementById('teacher-screen').style.display = 'flex';
+    renderTeacher();
+  } else if (screen === 'student') {
+    document.getElementById('student-screen').style.display = 'flex';
+    broadcast({type:'REQUEST_STATE'});
+  } else if (screen === 'display') {
+    document.getElementById('display-screen').style.display = 'flex';
+    broadcast({type:'REQUEST_STATE'});
+  }
+}
+
+function goHome() {
+  currentScreen = 'landing';
+  document.getElementById('teacher-screen').style.display = 'none';
+  document.getElementById('student-screen').style.display = 'none';
+  document.getElementById('display-screen').style.display = 'none';
+  document.getElementById('landing').style.display = 'flex';
+}
+
+function renderScreen() {
+  if (currentScreen === 'student') updateStudentUI();
+  else if (currentScreen === 'display') updateDisplayUI();
+}
+
+// ============================================================
+//  TEACHER
+// ============================================================
+function renderTeacher() {
+  const list = document.getElementById('questionList');
+  renderSetList();
+  list.innerHTML = '';
+  questions.forEach((q, i) => {
+    const item = document.createElement('div');
+    item.className = 'q-item' + (i === currentQIndex ? ' active-q' : '');
+    item.id = 'qitem-' + i;
+    item.innerHTML = `
+      <span class="q-num">${String(i+1).padStart(2,'0')}</span>
+      <input id="qinput-${i}" class="q-input" type="text" value="${q}" placeholder="문제 입력..." 
+        onchange="questions[${i}]=this.value" oninput="questions[${i}]=this.value" />
+      <button class="send-q-btn" onclick="sendQuestion(${i})" title="출제">▶</button>
+    `;
+    list.appendChild(item);
+  });
+  updateTeacherStatus();
+}
+
+// ============================================================
+//  문제 세트 저장/불러오기 (localStorage)
+// ============================================================
+const SETS_KEY = 'math_buzzer_sets';
+
+function getSets() {
+  try { return JSON.parse(localStorage.getItem(SETS_KEY) || '{}'); }
+  catch(e) { return {}; }
+}
+
+function saveSets(sets) {
+  localStorage.setItem(SETS_KEY, JSON.stringify(sets));
+}
+
+function saveSet() {
+  const name = document.getElementById('setNameInput').value.trim();
+  if (!name) { showNotif('세트 이름을 입력하세요'); return; }
+  const filled = questions.filter(q => q.trim());
+  if (filled.length === 0) { showNotif('문제를 먼저 입력하세요'); return; }
+  const sets = getSets();
+  sets[name] = [...questions];
+  saveSets(sets);
+  document.getElementById('setNameInput').value = '';
+  renderSetList();
+  showNotif(`💾 "${name}" 저장 완료 (${filled.length}문제)`);
+}
+
+function loadSet(name) {
+  const sets = getSets();
+  if (!sets[name]) return;
+  questions = [...sets[name]];
+  // input 필드 갱신
+  questions.forEach((q, i) => {
+    const el = document.getElementById(`qinput-${i}`);
+    if (el) el.value = q;
+  });
+  showNotif(`📂 "${name}" 불러오기 완료`);
+}
+
+function deleteSet(name) {
+  const sets = getSets();
+  delete sets[name];
+  saveSets(sets);
+  renderSetList();
+  showNotif(`🗑 "${name}" 삭제됨`);
+}
+
+function renderSetList() {
+  const el = document.getElementById('setList');
+  if (!el) return;
+  const sets = getSets();
+  const keys = Object.keys(sets);
+  if (keys.length === 0) {
+    el.innerHTML = '<div class="set-empty">저장된 세트가 없습니다</div>';
+    return;
+  }
+  el.innerHTML = keys.map(name => {
+    const count = sets[name].filter(q => q && q.trim()).length;
+    return `
+      <div class="set-item">
+        <span class="set-item-name">📋 ${name} <span style="color:#3a6a3a;font-size:11px;">(${count}문제)</span></span>
+        <button class="set-load-btn" onclick="loadSet('${name}')">불러오기</button>
+        <button class="set-del-btn" onclick="deleteSet('${name}')">✕</button>
+      </div>`;
+  }).join('');
+}
+
+function updateTeacherStatus() {
+  document.getElementById('teacherCurrentQ').textContent = currentQuestion || '—';
+  document.getElementById('teacherBuzzerNum').textContent = buzzerWinner ? buzzerWinner + '번' : '—';
+  // Update active class
+  document.querySelectorAll('.q-item').forEach((el, i) => {
+    el.classList.toggle('active-q', i === currentQIndex);
+  });
+  // Student chips
+  updateStudentChips();
+}
+
+function updateStudentChips() {
+  const chips = document.getElementById('studentChips');
+  const nums = Object.keys(students);
+  if (nums.length === 0) {
+    chips.innerHTML = '<span style="color:#444; font-size:14px;">아직 접속한 학생이 없습니다</span>';
+    return;
+  }
+  chips.innerHTML = nums.sort((a,b)=>Number(a)-Number(b)).map(n =>
+    `<div class="student-chip ${buzzerWinner == n ? 'buzzed' : ''}">${n}번</div>`
+  ).join('');
+}
+
+function sendQuestion(idx) {
+  const q = questions[idx];
+  if (!q.trim()) { showNotif('문제를 입력해주세요'); return; }
+  currentQIndex = idx;
+  currentQuestion = q;
+  buzzerWinner = null;
+  questionActive = true;
+  isBuzzed = false;
+  broadcast({type:'QUESTION', question: q, qIndex: idx});
+  updateTeacherStatus();
+  showNotif(`${idx+1}번 문제 출제: ${q}`);
+}
+
+function nextQuestion() {
+  let next = currentQIndex + 1;
+  while (next < 20 && !questions[next]?.trim()) next++;
+  if (next >= 20) { showNotif('마지막 문제입니다'); return; }
+  sendQuestion(next);
+}
+
+function doReset() {
+  buzzerWinner = null;
+  questionActive = false;
+  currentQuestion = '';
+  currentQIndex = -1;
+  isBuzzed = false;
+  broadcast({type:'RESET'});
+  updateTeacherStatus();
+  showNotif('리셋 완료');
+}
+
+function onStudentJoin(num) {
+  students[num] = true;
+  if (currentScreen === 'teacher') updateStudentChips();
+}
+
+// ============================================================
+//  STUDENT
+// ============================================================
+function saveNumber() {
+  const val = document.getElementById('numInput').value.trim();
+  if (!val || isNaN(val) || +val < 1 || +val > 99) {
+    showNotif('올바른 번호를 입력하세요 (1~99)');
+    return;
+  }
+  myNumber = +val;
+  isBuzzed = false;
+  const badge = document.getElementById('myNumBadge');
+  badge.textContent = myNumber;
+  badge.classList.remove('no-num');
+  broadcast({type:'STUDENT_JOIN', student: myNumber});
+  broadcast({type:'REQUEST_STATE'});
+  updateStudentUI();
+  showNotif(`${myNumber}번으로 저장되었습니다`);
+}
+
+function updateStudentUI() {
+  const prompt = document.getElementById('buzzerPrompt');
+  const btn = document.getElementById('buzzerBtn');
+  const msg = document.getElementById('noQMsg');
+
+  if (!myNumber) {
+    prompt.textContent = '번호를 먼저 저장하세요';
+    btn.disabled = true;
+    btn.className = 'buzzer-btn locked';
+    msg.style.display = '';
+    return;
+  }
+
+  if (!questionActive || !currentQuestion) {
+    prompt.textContent = '대기 중...';
+    btn.disabled = true;
+    btn.className = 'buzzer-btn locked';
+    msg.style.display = '';
+    msg.textContent = '교사가 문제를 출제하면 버튼이 활성화됩니다';
+    return;
+  }
+
+  msg.style.display = 'none';
+
+  if (buzzerWinner) {
+    if (buzzerWinner == myNumber) {
+      prompt.textContent = '🎉 내가 눌렀습니다!';
+      btn.className = 'buzzer-btn activated';
+      btn.disabled = true;
+    } else {
+      prompt.textContent = `${buzzerWinner}번 학생이 먼저 눌렀습니다`;
+      btn.className = 'buzzer-btn locked';
+      btn.disabled = true;
+    }
+    return;
+  }
+
+  if (isBuzzed) {
+    prompt.textContent = '🎉 부저 전송 완료!';
+    btn.className = 'buzzer-btn activated';
+    btn.disabled = true;
+    return;
+  }
+
+  prompt.textContent = '버튼을 눌러주세요!';
+  btn.disabled = false;
+  btn.className = 'buzzer-btn';
+}
+
+function pressBuzzer() {
+  if (!myNumber || !questionActive || buzzerWinner || isBuzzed) return;
+  isBuzzed = true;
+  playBuzzerSound();
+  broadcast({type:'BUZZER', student: myNumber});
+  onBuzzer(myNumber);
+}
+
+function playBuzzerSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime;
+
+    // ── 1. 임팩트 타격음 (드럼킥 느낌) ──
+    const kick = ctx.createOscillator();
+    const kickGain = ctx.createGain();
+    kick.connect(kickGain); kickGain.connect(ctx.destination);
+    kick.type = 'sine';
+    kick.frequency.setValueAtTime(180, t);
+    kick.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    kickGain.gain.setValueAtTime(1.0, t);
+    kickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    kick.start(t); kick.stop(t + 0.3);
+
+    // ── 2. 화이트노이즈 어택 (임팩트 질감) ──
+    const bufSize = ctx.sampleRate * 0.15;
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1);
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const noiseGain = ctx.createGain();
+    const noiseFilter = ctx.createBiquadFilter();
+    noiseFilter.type = 'highpass'; noiseFilter.frequency.value = 1000;
+    noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(ctx.destination);
+    noiseGain.gain.setValueAtTime(0.6, t);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    noise.start(t); noise.stop(t + 0.2);
+
+    // ── 3. TV 퀴즈쇼 특유의 빠른 상승 경보음 (삐-이-이) ──
+    // 3번 연속으로 짧게 올라가는 전자음
+    [0.05, 0.22, 0.39].forEach((offset, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.connect(g); g.connect(ctx.destination);
+      osc.type = 'square';
+      const baseFreq = 600 + i * 200;
+      osc.frequency.setValueAtTime(baseFreq, t + offset);
+      osc.frequency.linearRampToValueAtTime(baseFreq * 1.6, t + offset + 0.14);
+      g.gain.setValueAtTime(0.28, t + offset);
+      g.gain.setValueAtTime(0.28, t + offset + 0.12);
+      g.gain.linearRampToValueAtTime(0.0, t + offset + 0.17);
+      osc.start(t + offset); osc.stop(t + offset + 0.2);
+    });
+
+    // ── 4. 긴 여운 — 높은 전자 부저 (삐~~~) ──
+    const buzz = ctx.createOscillator();
+    const buzzGain = ctx.createGain();
+    const buzzFilter = ctx.createBiquadFilter();
+    buzzFilter.type = 'bandpass'; buzzFilter.frequency.value = 1200; buzzFilter.Q.value = 2;
+    buzz.connect(buzzFilter); buzzFilter.connect(buzzGain); buzzGain.connect(ctx.destination);
+    buzz.type = 'sawtooth';
+    buzz.frequency.setValueAtTime(1050, t + 0.55);
+    buzz.frequency.linearRampToValueAtTime(1200, t + 1.5);
+    buzzGain.gain.setValueAtTime(0.0, t + 0.52);
+    buzzGain.gain.linearRampToValueAtTime(0.35, t + 0.58);
+    buzzGain.gain.setValueAtTime(0.35, t + 1.4);
+    buzzGain.gain.linearRampToValueAtTime(0.0, t + 1.7);
+    buzz.start(t + 0.52); buzz.stop(t + 1.8);
+
+  } catch(e) {}
+}
+
+// ============================================================
+//  DISPLAY
+// ============================================================
+function updateDisplayUI() {
+  const qEl = document.getElementById('displayQuestion');
+  const qNumEl = document.getElementById('displayQNum');
+  const buzzerEl = document.getElementById('displayBuzzer');
+  const buzzerLabel = document.getElementById('displayBuzzerLabel');
+
+  if (currentQuestion) {
+    qEl.textContent = currentQuestion;
+    qEl.style.color = '#ffffff';
+    qEl.style.fontSize = '10px'; // 측정 전 최소화
+    qEl.style.animation = 'none';
+    // 이중 rAF: 첫번째는 스타일 적용, 두번째는 레이아웃 확정 후 측정
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        fitQuestionFont(qEl);
+        qEl.style.animation = 'questionIn 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+      });
+    });
+    qNumEl.textContent = currentQIndex >= 0 ? `${currentQIndex+1}번 문제` : '';
+  } else {
+    qEl.textContent = '';
+    qNumEl.textContent = '';
+    qEl.style.fontSize = '';
+  }
+
+  // 기존 보색 원 제거
+  const oldCircle = document.getElementById('buzzerCircleBg');
+  if (oldCircle) oldCircle.remove();
+
+  if (buzzerWinner) {
+    // 보색 원 삽입 (번호 뒤에)
+    const circle = document.createElement('div');
+    circle.id = 'buzzerCircleBg';
+    circle.className = 'buzzer-circle-bg';
+    buzzerEl.parentNode.insertBefore(circle, buzzerEl);
+
+    buzzerEl.className = 'display-buzzer-num';
+    buzzerEl.textContent = buzzerWinner;
+    buzzerEl.style.animation = 'none';
+    requestAnimationFrame(() => { buzzerEl.style.animation = 'numIn 0.4s cubic-bezier(0.34,1.56,0.64,1)'; });
+    buzzerLabel.textContent = '번';
+    playBuzzerSound();
+  } else {
+    buzzerEl.className = 'display-waiting';
+    buzzerEl.textContent = '';
+    buzzerLabel.textContent = '';
+  }
+}
+
+// ============================================================
+//  EVENT HANDLERS (received from channel)
+// ============================================================
+function onQuestion(q, idx) {
+  currentQuestion = q;
+  currentQIndex = idx;
+  buzzerWinner = null;
+  questionActive = true;
+  isBuzzed = false;
+  if (currentScreen === 'student') updateStudentUI();
+  else if (currentScreen === 'display') updateDisplayUI();
+  else if (currentScreen === 'teacher') updateTeacherStatus();
+}
+
+function onBuzzer(num) {
+  if (buzzerWinner) return; // already locked
+  buzzerWinner = num;
+  if (currentScreen === 'student') updateStudentUI();
+  else if (currentScreen === 'display') { updateDisplayUI(); playBuzzerSound(); }
+  else if (currentScreen === 'teacher') updateTeacherStatus();
+}
+
+function onReset() {
+  currentQuestion = '';
+  currentQIndex = -1;
+  buzzerWinner = null;
+  questionActive = false;
+  isBuzzed = false;
+  if (currentScreen === 'student') updateStudentUI();
+  else if (currentScreen === 'display') updateDisplayUI();
+  else if (currentScreen === 'teacher') updateTeacherStatus();
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function fitQuestionFont(el) {
+  const panel = document.querySelector('.display-left');
+  if (!panel) return;
+  const text = el.textContent.trim();
+  if (!text) return;
+
+  // 패널 실측 (padding 제외한 실제 콘텐츠 영역)
+  const panelRect = panel.getBoundingClientRect();
+  const maxW = panelRect.width  * 0.82;
+  const maxH = panelRect.height * 0.82;
+
+  // 측정용 숨겨진 span 사용 — 레이아웃 영향 없이 정확히 측정
+  const probe = document.createElement('span');
+  probe.style.cssText = [
+    'position:fixed', 'visibility:hidden', 'white-space:nowrap',
+    'font-family:' + getComputedStyle(el).fontFamily,
+    'letter-spacing:' + getComputedStyle(el).letterSpacing,
+    'top:-9999px', 'left:-9999px'
+  ].join(';');
+  probe.textContent = text;
+  document.body.appendChild(probe);
+
+  let lo = 10, hi = 3000;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    probe.style.fontSize = mid + 'px';
+    const r = probe.getBoundingClientRect();
+    if (r.width <= maxW && r.height <= maxH) lo = mid;
+    else hi = mid;
+  }
+  document.body.removeChild(probe);
+
+  el.style.fontSize = lo + 'px';
+}
+
+// 화면 크기 변경시 재계산
+window.addEventListener('resize', () => {
+  if (currentScreen === 'display' && currentQuestion) {
+    const qEl = document.getElementById('displayQuestion');
+    if (qEl) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => fitQuestionFont(qEl));
+      });
+    }
+  }
+});
+
+function showNotif(msg) {
+  const old = document.querySelector('.notif');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'notif';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+</script>
+</body>
+</html>
